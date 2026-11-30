@@ -56,8 +56,10 @@ app.use(express.urlencoded({ extended: true }));
 
 // api routes
 
-app.get('/', (req, res) => {
-  res.send(`Production App Started! | Velvet Haven API v1.0.0 | ${new Date().toISOString()}`);
+const BUILD_TIME = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+
+app.get('/', (_req, res) => {
+  res.send(`Production App Started! | Velvet Haven API v1.0.0 | Build: ${BUILD_TIME} IST`);
 });
 app.use('/api/v1/user', userroutes);  // user routes
 app.use('/api/v1/hotel', hotelroutes); // hotel routes
