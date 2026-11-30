@@ -382,3 +382,35 @@ export const getUserProfile = async (req: Request, res: Response): Promise<Respo
 export const deleteUser = async (req: Request, res: Response) => {
     return res.status(200).json({ msg: "delete user" });
 };
+
+export const getMyShortlist = async (req: Request, res: Response) => {
+    try {
+        const userId = req.userID;
+        const { ShortlistedHotel } = require("../Model/shortlistedHotel.model");
+        const { ShortlistedRoom } = require("../Model/shortlistedRoom.model");
+
+        const [hotels, rooms] = await Promise.all([
+            ShortlistedHotel.find({ user_id: userId })
+                .populate({ path: "hotel_id", select: "name hotel_image rating city address description" })
+                .sort({ created_at: -1 })
+                .lean(),
+            ShortlistedRoom.find({ user_id: userId })
+                .populate({ path: "room_id", select: "room_type room_number price_per_night room_images max_occupancy hotel_name amenities" })
+                .populate({ path: "hotel_id", select: "name city" })
+                .sort({ created_at: -1 })
+                .lean(),
+        ]);
+
+        return res.status(200).json({
+            output: 1,
+            message: "Shortlist fetched successfully",
+            jsonResponse: {
+                hotels: hotels.filter((h: any) => h.hotel_id),
+                rooms: rooms.filter((r: any) => r.room_id),
+            }
+        });
+    } catch (error) {
+        return res.status(500).json({ output: 0, message: (error as Error).message, jsonResponse: null });
+    }
+};
+
