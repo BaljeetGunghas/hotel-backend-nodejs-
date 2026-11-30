@@ -57,7 +57,7 @@ app.use(express.urlencoded({ extended: true }));
 // api routes
 
 app.get('/', (req, res) => {
-  res.send('Production App Started!');
+  res.send(`Production App Started! | Velvet Haven API v1.0.0 | ${new Date().toISOString()}`);
 });
 app.use('/api/v1/user', userroutes);  // user routes
 app.use('/api/v1/hotel', hotelroutes); // hotel routes
