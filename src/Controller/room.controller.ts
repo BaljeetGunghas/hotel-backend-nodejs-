@@ -478,7 +478,7 @@ export const updateRoom = async (req: Request, res: Response) => {
 export const getRoomsByHotel = async (req: Request, res: Response) => {
     try {
         const { hotelId } = req.params; // ✅ FIXED: Get from params, not body
-        const userId = (req as any).userID; // Get authenticated user ID if available
+        const userId = (req as any).userID || await isAuthenticatedByPass(req);
 
         if (!hotelId) {
             return res.status(400).json({
@@ -516,8 +516,7 @@ export const getRoomsByHotel = async (req: Request, res: Response) => {
         let shortlistedSet = new Set<string>();
         if (userId) {
             const shortlistedRooms = await ShortlistedRoom.find({
-                user_id: userId,
-                hotel_id: hotelId
+                user_id: userId
             }).select('room_id').lean();
 
             shortlistedSet = new Set(

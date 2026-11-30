@@ -34,7 +34,11 @@ router.get("/search", async (req: Request, res: Response) => { await searchRooms
 
 // Get rooms by hotel ID - ✅ FIXED FOR /hotel/:hotelId/rooms
 // GET /api/v1/hotel-room/hotel/:hotelId
-router.get("/hotel/:hotelId", isAuthenticated, async (req: Request, res: Response) => { await getRoomsByHotel(req, res) });
+router.get("/hotel/:hotelId", async (req: Request, res: Response) => { await getRoomsByHotel(req, res) });
+
+// Search rooms (alias for /search)
+// GET /api/v1/hotel-room/search-room
+router.get("/search-room", async (req: Request, res: Response) => { await searchRooms(req, res) });
 
 // Get single room details
 // GET /api/v1/hotel-room/:id
