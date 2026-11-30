@@ -122,5 +122,6 @@ router.post("/get-specific-room-details", async (req: Request, res: Response) =>
 router.post("/get-rooms-by-hotel", async (req: Request, res: Response) => { await getRoomsByHotel(req, res) });
 router.post("/add-room-review", isAuthenticated, async (req: Request, res: Response) => { await addRoomReview(req, res) });
 router.post("/likeDislikeReview", isAuthenticated, async (req: Request, res: Response) => { await likeDislikeReview(req, res) });
+router.post("/getSingleSearchRoom", isAuthenticated, async (req: Request, res: Response) => { await getSingleSearchRoom(req, res) });
 
 export default router;

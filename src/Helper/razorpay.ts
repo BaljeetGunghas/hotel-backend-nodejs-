@@ -1,9 +1,8 @@
 import Razorpay from "razorpay";
-
 import dotenv from "dotenv";
-const evn = "../.env";
+import path from "path";
 
-dotenv.config({ path: evn });
+dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 
 export const razorpayInstance = new Razorpay({
     key_id: process.env.RAZORPAY_KEY_ID,

@@ -5,7 +5,7 @@ import express from 'express';
 
 
 
-import { checkAuth, deleteUser, forgotPassword, getUserProfile, isUserRegistered, login, logout, sendEmailVerificationToken, resetPassword, signup, updateProfile, VerifyEmail } from '../Controller/user.controller';
+import { checkAuth, deleteUser, forgotPassword, getUserProfile, getMyShortlist, isUserRegistered, login, logout, sendEmailVerificationToken, resetPassword, signup, updateProfile, VerifyEmail } from '../Controller/user.controller';
 import upload from '../Helper/upload';
 
 const router = ex.Router();
@@ -25,6 +25,7 @@ router.post("/forget-password", async (req: Request, res: Response) => { await f
 router.post("/reset-password", async (req: Request, res: Response) => { await resetPassword(req, res) });
 
 router.get("/profile", isAuthenticated, async (req: Request, res: Response) => { await getUserProfile(req, res) });
+router.get("/my-shortlist", isAuthenticated, async (req: Request, res: Response) => { await getMyShortlist(req, res) });
 router.put("/profile/update", isAuthenticated, upload.single("image"), async (req: Request, res: Response) => { await updateProfile(req, res) });
 router.post("/getUserProfile", isAuthenticated, async (req: Request, res: Response) => { await getUserProfile(req, res) });
 

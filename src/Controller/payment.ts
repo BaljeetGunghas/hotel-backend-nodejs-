@@ -3,18 +3,26 @@ import { razorpayInstance } from "../Helper/razorpay";
 import crypto from "crypto";
 
 import dotenv from "dotenv";
+import path from "path";
 import { Room } from "../Model/room.model";
 import { Booking } from "../Model/booking.model";
-const evn = "../.env";
 
-dotenv.config({ path: evn });
+dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 
 export const createPayment = async (req: Request, res: Response) => {
     try {
-        const { room_id, hotel_id, total_guests, check_in_date, check_out_date } = req.body;
+        console.log("[PAY] body:", JSON.stringify(req.body));
+        console.log("[PAY] userID:", req.userID);
+        console.log("[PAY] RAZORPAY_KEY_ID loaded:", !!process.env.RAZORPAY_KEY_ID);
+        console.log("[PAY] RAZORPAY_KEY_SECRET loaded:", !!process.env.RAZORPAY_KEY_SECRET);
+
+        const { room_id, hotel_id, adults, children, check_in_date, check_out_date, special_requests } = req.body;
+        const total_guests = (Number(adults) || 1) + (Number(children) || 0);
         const userID = req.userID;
+
         // 🛑 Validate input
-        if (!room_id || !hotel_id || !userID || !check_in_date || !check_out_date || !total_guests) {
+        if (!room_id || !hotel_id || !userID || !check_in_date || !check_out_date || !adults) {
+            console.log("[PAY] Validation failed:", { room_id: !!room_id, hotel_id: !!hotel_id, userID: !!userID, check_in_date: !!check_in_date, check_out_date: !!check_out_date, adults: !!adults });
             return res.status(400).json({
                 output: 0,
                 message: "Missing required parameters",
@@ -24,6 +32,7 @@ export const createPayment = async (req: Request, res: Response) => {
 
         // 🏨 Check if the room exists
         const room = await Room.findById(room_id);
+        console.log("[PAY] room found:", !!room);
         if (!room) {
             return res.status(404).json({
                 output: 0,
@@ -36,11 +45,13 @@ export const createPayment = async (req: Request, res: Response) => {
         const checkInDate = new Date(check_in_date);
         const checkOutDate = new Date(check_out_date);
         const totalNights = Math.max((checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24), 1);
+        console.log("[PAY] nights:", totalNights, "price_per_night:", room.price_per_night);
 
         // 💰 Calculate total amount
         const roomPrice = room.price_per_night * totalNights;
-        const tax = roomPrice * 0.18; // Example: 18% GST
-        const totalAmount = Math.round((roomPrice + tax) * 100); // Convert to paisa (smallest currency unit)
+        const tax = roomPrice * 0.18;
+        const totalAmount = Math.round((roomPrice + tax) * 100);
+        console.log("[PAY] totalAmount (paisa):", totalAmount);
 
         // 🔹 Create a new Razorpay order
         const options = {
@@ -49,7 +60,9 @@ export const createPayment = async (req: Request, res: Response) => {
             receipt: `order_${Date.now()}`,
             payment_capture: 1,
         };
+        console.log("[PAY] creating Razorpay order...");
         const razorpayOrder = await razorpayInstance.orders.create(options);
+        console.log("[PAY] Razorpay order created:", razorpayOrder.id);
 
         // 🔹 Save booking with payment status "pending"
         const newBooking = await Booking.create({
@@ -58,12 +71,16 @@ export const createPayment = async (req: Request, res: Response) => {
             hotel_id,
             check_in_date,
             check_out_date,
+            adults: Number(adults) || 1,
+            children: Number(children) || 0,
             total_guests,
-            total_price: totalAmount / 100, // Convert back to INR
+            total_price: totalAmount / 100,
             payment_status: "pending",
             booking_status: "pending",
             razorpay_order_id: razorpayOrder.id,
+            special_requests: special_requests || "",
         });
+        console.log("[PAY] booking saved:", newBooking._id);
 
         return res.status(200).json({
             output: 1,
@@ -76,6 +93,7 @@ export const createPayment = async (req: Request, res: Response) => {
             },
         });
     } catch (error) {
+        console.error("[PAY] ERROR:", error);
         return res.status(500).json({
             output: 0,
             message: (error as Error).message,

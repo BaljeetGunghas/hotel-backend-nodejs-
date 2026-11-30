@@ -7,6 +7,8 @@ export interface IBooking {
     check_in_date: Date;
     check_out_date: Date;
     total_guests: number;
+    adults: number;
+    children: number;
     total_price: number;
     payment_status: "pending" | "paid" | "failed";
     booking_status: "pending" | "confirmed" | "cancelled" | "completed";
@@ -31,6 +33,8 @@ const bookingSchema = new Schema<IBookingDocument>(
         check_in_date: { type: Date, required: true },
         check_out_date: { type: Date, required: true },
         total_guests: { type: Number, required: true, min: 1 },
+        adults: { type: Number, required: true, min: 1, default: 1 },
+        children: { type: Number, required: false, min: 0, default: 0 },
         total_price: { type: Number, required: true, min: 0 },
 
         // 🔹 Razorpay Payment Fields

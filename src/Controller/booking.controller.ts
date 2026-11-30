@@ -151,3 +151,24 @@ export const getBookingById = async (req: Request, res: Response) => {
         });
     }
 }
+
+export const getMyBookings = async (req: Request, res: Response) => {
+    try {
+        const userId = req.userID;
+        const bookings = await Booking.find({ customer_id: userId })
+            .select("-__v")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            output: bookings.length,
+            message: "Bookings retrieved successfully",
+            jsonResponse: bookings.length > 0 ? bookings : null
+        });
+    } catch (error) {
+        return res.status(500).json({
+            output: 0,
+            message: (error as Error).message,
+            jsonResponse: null
+        });
+    }
+}
