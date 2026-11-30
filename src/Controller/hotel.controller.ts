@@ -3,6 +3,7 @@ import { Hotel } from "../Model/hotel.model";
 import { Room } from "../Model/room.model";
 import { Hotel_Review } from "../Model/hotel_review";
 import { Room_Review } from "../Model/room_review.model";
+import { isAuthenticatedByPass } from "../middlewares/isAuthenticatedByPass";
 
 export const getHotelsList = async (req: Request, res: Response) => {
     try {
@@ -24,7 +25,7 @@ export const getHotelsList = async (req: Request, res: Response) => {
 
 export const getspacificHotelbyHotelId = async (req: Request, res: Response) => {
     try {
-        const { hotelId } = req.body;
+        const hotelId = req.params.id || req.body.hotelId;
 
         if (!hotelId) {
             return res.status(200).json({
@@ -33,7 +34,7 @@ export const getspacificHotelbyHotelId = async (req: Request, res: Response) => 
                 jsonResponse: null
             });
         }
-        const hotel = await Hotel.findById(hotelId);
+        const hotel = await Hotel.findById(hotelId).lean();
         if (!hotel) {
             return res.status(404).json({
                 output: 0,
@@ -41,10 +42,19 @@ export const getspacificHotelbyHotelId = async (req: Request, res: Response) => 
                 jsonResponse: null
             });
         }
+
+        const userId = (req as any).userID || await isAuthenticatedByPass(req);
+        let is_shortlisted = false;
+        if (userId) {
+            const ShortlistedHotel = require("../Model/shortlistedHotel.model").ShortlistedHotel;
+            const existing = await ShortlistedHotel.findOne({ user_id: userId, hotel_id: hotelId });
+            is_shortlisted = !!existing;
+        }
+
         return res.status(200).json({
             output: 1,
             message: "Hotel fetched successfully",
-            jsonResponse: hotel,
+            jsonResponse: { ...hotel, is_shortlisted },
         });
     } catch (error) {
         return res.status(500).json({
@@ -56,7 +66,7 @@ export const getspacificHotelbyHotelId = async (req: Request, res: Response) => 
 
 export const getSpecificHotelDetailsByHotelId = async (req: Request, res: Response) => {
     try {
-        const { hotelId } = req.body;
+        const hotelId = req.params.id || req.body.hotelId;
 
         if (!hotelId) {
             return res.status(200).json({
@@ -358,3 +368,33 @@ export const addhotelReview = async (req: Request, res: Response) => {
 }
 
 
+
+export const shortListHotel = async (req: Request, res: Response) => {
+    try {
+        const { id } = req.params;
+        const userId = (req as any).userID;
+
+        if (!id || !/^[0-9a-fA-F]{24}$/.test(id)) {
+            return res.status(400).json({ output: 0, message: "Invalid hotel ID", jsonResponse: null });
+        }
+
+        const hotel = await Hotel.findById(id);
+        if (!hotel) {
+            return res.status(404).json({ output: 0, message: "Hotel not found", jsonResponse: null });
+        }
+
+        const ShortlistedHotel = require("../Model/shortlistedHotel.model").ShortlistedHotel;
+        const existing = await ShortlistedHotel.findOne({ user_id: userId, hotel_id: id });
+
+        if (existing) {
+            await ShortlistedHotel.deleteOne({ _id: existing._id });
+            return res.status(200).json({ output: 1, message: "Hotel unshortlisted successfully", jsonResponse: null });
+        }
+
+        await new ShortlistedHotel({ user_id: userId, hotel_id: id }).save();
+        return res.status(201).json({ output: 1, message: "Hotel shortlisted successfully", jsonResponse: null });
+
+    } catch (error) {
+        return res.status(500).json({ output: 0, message: "Failed to shortlist hotel", error: (error as Error).message });
+    }
+}

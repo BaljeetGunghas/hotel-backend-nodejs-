@@ -6,7 +6,7 @@ import mongoose, { Document } from "mongoose";
 import { Booking } from "../Model/booking.model";
 import { getHotelByCity } from "../Helper/getHotelByCity";
 import { ShortlistedRoom } from "../Model/shortlistedRoom.model";
-import { isAutheticatedByPass } from "../middlewares/isAuthenticatedByPass";
+import { isAuthenticatedByPass } from "../middlewares/isAuthenticatedByPass";
 const jwt = require('jsonwebtoken');
 
 export const getAllRooms = async (req: Request, res: Response) => {
@@ -34,7 +34,7 @@ export const searchRooms = async (req: Request, res: Response) => {
         if (!city || !check_in_date || !check_out_date) {
             return res.status(400).json({ message: "City, check-in, and check-out dates are required" });
         }
-        let user_id = await isAutheticatedByPass(req);
+        let user_id = await isAuthenticatedByPass(req);
 
         const checkInDate = new Date(check_in_date as string);
         const checkOutDate = new Date(check_out_date as string);
@@ -210,7 +210,7 @@ export const gethostAllRoom = async (req: Request, res: Response) => {
 export const getSpacificCompleteRoombyRoomId = async (req: Request, res: Response) => {
     try {
         const { roomId } = req.body;
-        let userId = await isAutheticatedByPass(req);
+        let userId = await isAuthenticatedByPass(req);
         if (userId) {
             userId = new mongoose.Types.ObjectId(userId);
         }
@@ -477,26 +477,87 @@ export const updateRoom = async (req: Request, res: Response) => {
 
 export const getRoomsByHotel = async (req: Request, res: Response) => {
     try {
-        const { hotel_id } = req.body;
-        if (!hotel_id) {
+        const { hotelId } = req.params; // ✅ FIXED: Get from params, not body
+        const userId = (req as any).userID || await isAuthenticatedByPass(req);
+
+        if (!hotelId) {
             return res.status(400).json({
                 output: 0,
                 message: "Hotel ID is required",
                 jsonResponse: null,
             });
         }
-        const rooms = await Room.find({ hotel_id: hotel_id }, { __v: 0 });
+
+        // Validate MongoDB ObjectId format
+        if (!/^[0-9a-fA-F]{24}$/.test(hotelId)) {
+            return res.status(400).json({
+                output: 0,
+                message: "Invalid hotel ID format",
+                jsonResponse: null,
+            });
+        }
+
+        // ✅ OPTIMIZED: Select only fields needed for room card display
+        // Based on SearchCard.tsx component requirements
+        const rooms = await Room.find({ hotel_id: hotelId }).select([
+            '_id',                    // For link
+            'room_type',              // Display room type
+            'price_per_night',        // Display price
+            'max_occupancy',          // Show guest count badge
+            'bed_type',               // Show bed type
+            'rating',                 // Show star rating
+            'amenities',              // Show amenities
+            'room_images',            // Show first image
+            'availability_status',    // Check availability
+            'hotel_id'                // Needed for shortlist query
+        ]).lean();
+
+        // ✅ Fetch shortlisted rooms for authenticated user
+        let shortlistedSet = new Set<string>();
+        if (userId) {
+            const shortlistedRooms = await ShortlistedRoom.find({
+                user_id: userId
+            }).select('room_id').lean();
+
+            shortlistedSet = new Set(
+                shortlistedRooms.map((s: any) => {
+                    const roomId = s.room_id;
+                    return typeof roomId === 'string' ? roomId : roomId.toString();
+                })
+            );
+        }
+
+        // ✅ Transform: Use first image as 'image' field for compatibility
+        // Add is_shortlisted based on user's shortlist
+        const transformedRooms = rooms.map(room => {
+            const roomIdStr = typeof room._id === 'string' ? room._id : room._id.toString();
+            return {
+                _id: room._id,
+                room_type: room.room_type,
+                price_per_night: room.price_per_night,
+                max_occupancy: room.max_occupancy,
+                bed_type: room.bed_type,
+                rating: room.rating,
+                amenities: room.amenities,
+                image: room.room_images?.[0] || null,
+                is_shortlisted: shortlistedSet.has(roomIdStr),
+                availability_status: room.availability_status,
+                hotel_id: hotelId
+            };
+        });
 
         return res.status(200).json({
-            output: rooms.length > 0 ? rooms.length : 0,
+            output: 1,
             message: "Rooms fetched successfully",
-            jsonResponse: rooms.length > 0 ? rooms : null,
+            jsonResponse: transformedRooms.length > 0 ? transformedRooms : null,
+            count: transformedRooms.length,
         });
     } catch (error) {
+        console.error("Error fetching rooms by hotel:", error);
         return res.status(500).json({
             output: 0,
-            message: (error as Error).message,
-            jsonResponse: null,
+            message: "Failed to fetch rooms",
+            error: (error as Error).message,
         });
     }
 };
@@ -536,21 +597,38 @@ export const deleteRoom = async (req: Request, res: Response) => {
 
 export const shortListRoom = async (req: Request, res: Response) => {
     try {
-        const { room_id, hotel_id } = req.body;
-        const userID = req.userID;
+        const { id } = req.params; // ✅ UPDATED: Get room_id from params
+        const userID = (req as any).userID;
 
-        if (!room_id || !hotel_id) {
+        if (!id) {
             return res.status(400).json({
                 output: 0,
-                message: "Room ID and Hotel ID are required",
+                message: "Room ID is required",
+                jsonResponse: null,
+            });
+        }
+
+        // ✅ Validate MongoDB ObjectId format
+        if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+            return res.status(400).json({
+                output: 0,
+                message: "Invalid room ID format",
+                jsonResponse: null,
+            });
+        }
+
+        if (!userID) {
+            return res.status(400).json({
+                output: 0,
+                message: "Authentication required",
                 jsonResponse: null,
             });
         }
 
         // Check if room exists
-        const room = await Room.findById(room_id);
+        const room = await Room.findById(id);
         if (!room) {
-            return res.status(200).json({
+            return res.status(404).json({
                 output: 0,
                 message: "Room not found",
                 jsonResponse: null,
@@ -558,9 +636,9 @@ export const shortListRoom = async (req: Request, res: Response) => {
         }
 
         // Check if hotel exists
-        const hotel = await Hotel.findById(hotel_id);
+        const hotel = await Hotel.findById(room.hotel_id);
         if (!hotel) {
-            return res.status(200).json({
+            return res.status(404).json({
                 output: 0,
                 message: "Hotel not found",
                 jsonResponse: null,
@@ -570,8 +648,8 @@ export const shortListRoom = async (req: Request, res: Response) => {
         // Check if the room is already shortlisted
         const existingShortlist = await ShortlistedRoom.findOne({
             user_id: userID,
-            room_id,
-            hotel_id
+            room_id: id,
+            hotel_id: room.hotel_id
         });
 
         if (existingShortlist) {
@@ -588,8 +666,8 @@ export const shortListRoom = async (req: Request, res: Response) => {
         // If not shortlisted, add it (toggle on)
         const newShortlist = new ShortlistedRoom({
             user_id: userID,
-            room_id,
-            hotel_id,
+            room_id: id,  // ✅ UPDATED: Use id from params
+            hotel_id: room.hotel_id,  // ✅ UPDATED: Get from room object
         });
 
         await newShortlist.save();

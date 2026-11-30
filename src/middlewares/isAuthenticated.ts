@@ -10,7 +10,7 @@ declare global {
 
 
 
-export const isAutheticated = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+export const isAuthenticated = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
         const token = req.cookies.token || req.headers.authorization?.split(' ')[1];
 

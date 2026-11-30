@@ -12,9 +12,9 @@ import booking from './routes/booking.routes'
 import delteImage from './routes/deleteImage';
 import Payment from './routes/payment.routes';
 import Contactus from './routes/contactus.routes';
-const evn = "../.env";
+import path from 'path';
 
-dotenv.config({ path: evn });
+dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
 const app = express();
 const allowedOrigins = [
