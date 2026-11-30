@@ -50,12 +50,27 @@ const ex = __importStar(require("express"));
 const hotel_controller_1 = require("../Controller/hotel.controller");
 const uploadMulti_1 = __importDefault(require("../Helper/uploadMulti"));
 const router = ex.Router();
+// RESTful routes
+router.get("/list", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.getHotelsList)(req, res); }));
+router.get("/:id", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.getspacificHotelbyHotelId)(req, res); }));
+router.get("/:id/details", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.getSpecificHotelDetailsByHotelId)(req, res); }));
+router.get("/:id/rooms", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const roomController = require('../Controller/room.controller');
+    req.params.hotelId = req.params.id;
+    yield roomController.getRoomsByHotel(req, res);
+}));
+router.post("/:id/review", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.addhotelReview)(req, res); }));
+router.post("/:id/shortlist", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.shortListHotel)(req, res); }));
+router.post("/", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.createHotel)(req, res); }));
+router.put("/:id", isAuthenticated_1.isAuthenticated, uploadMulti_1.default, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.updatespacificHotelbyHotelId)(req, res); }));
+router.delete("/:id", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.deletespacificHotelbyHotelId)(req, res); }));
+// Legacy routes (backward compatibility)
 router.post("/get-hotel-list", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.getHotelsList)(req, res); }));
 router.post("/get-specific-hotel", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.getspacificHotelbyHotelId)(req, res); }));
-router.post("/create-hotel", isAuthenticated_1.isAutheticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.createHotel)(req, res); }));
-router.put("/update-hotel", isAuthenticated_1.isAutheticated, uploadMulti_1.default, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.updatespacificHotelbyHotelId)(req, res); }));
-router.post("/get-host-hotelList", isAuthenticated_1.isAutheticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.gethostHotelList)(req, res); }));
-router.post("/delete-hotel", isAuthenticated_1.isAutheticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.deletespacificHotelbyHotelId)(req, res); }));
+router.post("/create-hotel", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.createHotel)(req, res); }));
+router.put("/update-hotel", isAuthenticated_1.isAuthenticated, uploadMulti_1.default, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.updatespacificHotelbyHotelId)(req, res); }));
+router.post("/get-host-hotelList", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.gethostHotelList)(req, res); }));
+router.post("/delete-hotel", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.deletespacificHotelbyHotelId)(req, res); }));
 router.post("/get-specific-hotel-details", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.getSpecificHotelDetailsByHotelId)(req, res); }));
 router.post("/add-hotel-review", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, hotel_controller_1.addhotelReview)(req, res); }));
 exports.default = router;

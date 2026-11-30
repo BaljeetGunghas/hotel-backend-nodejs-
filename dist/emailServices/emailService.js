@@ -15,9 +15,9 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.sendEmail = void 0;
 const resend_1 = require("resend");
 const dotenv_1 = __importDefault(require("dotenv"));
-const evn = "../.env";
-dotenv_1.default.config({ path: evn });
-const resend = new resend_1.Resend(process.env.RESEND_API_KEY); // Store API key in .env
+const path_1 = __importDefault(require("path"));
+dotenv_1.default.config({ path: path_1.default.resolve(__dirname, "../../.env") });
+const resend = new resend_1.Resend(process.env.RESEND_API_KEY);
 const sendEmail = (to, subject, html) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const response = yield resend.emails.send({

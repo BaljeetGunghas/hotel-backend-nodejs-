@@ -9,9 +9,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.isAutheticated = void 0;
+exports.isAuthenticated = void 0;
 const jwt = require('jsonwebtoken');
-const isAutheticated = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+const isAuthenticated = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     try {
         const token = req.cookies.token || ((_a = req.headers.authorization) === null || _a === void 0 ? void 0 : _a.split(' ')[1]);
@@ -32,4 +32,4 @@ const isAutheticated = (req, res, next) => __awaiter(void 0, void 0, void 0, fun
         res.status(200).json({ message: "Unauthorized", output: -401, jsonResponse: null });
     }
 });
-exports.isAutheticated = isAutheticated;
+exports.isAuthenticated = isAuthenticated;

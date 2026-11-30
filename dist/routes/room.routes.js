@@ -50,21 +50,61 @@ const ex = __importStar(require("express"));
 const room_controller_1 = require("../Controller/room.controller");
 const uploadMulti_1 = __importDefault(require("../Helper/uploadMulti"));
 const router = ex.Router();
-router.post("/get-allroom-list", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.getAllRooms)(req, res); }));
+/**
+ * PUBLIC ROUTES - Room Listing & Search
+ */
+// Get all rooms (paginated)
+// GET /api/v1/hotel-room/list
+router.get("/list", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.getAllRooms)(req, res); }));
+// Search rooms by criteria (city, dates, price, amenities)
+// GET /api/v1/hotel-room/search?city=NYC&check_in_date=2024-12-25&check_out_date=2024-12-26
+router.get("/search", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.searchRooms)(req, res); }));
+// Get rooms by hotel ID - ✅ FIXED FOR /hotel/:hotelId/rooms
+// GET /api/v1/hotel-room/hotel/:hotelId
+router.get("/hotel/:hotelId", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.getRoomsByHotel)(req, res); }));
+// Search rooms (alias for /search)
+// GET /api/v1/hotel-room/search-room
 router.get("/search-room", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.searchRooms)(req, res); }));
-router.post("/getSingleSearchRoom", isAuthenticated_1.isAutheticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.getSingleSearchRoom)(req, res); }));
-router.post("/get-host-all-room", isAuthenticated_1.isAutheticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.gethostAllRoom)(req, res); }));
+// Get single room details
+// GET /api/v1/hotel-room/:id
+router.get("/:id", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.getSpacificRoombyRoomId)(req, res); }));
+// Get complete room details (with reviews)
+// GET /api/v1/hotel-room/:id/details
+router.get("/:id/details", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.getSpacificCompleteRoombyRoomId)(req, res); }));
+// Add review to room
+// POST /api/v1/hotel-room/:id/review
+router.post("/:id/review", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.addRoomReview)(req, res); }));
+/**
+ * AUTHENTICATED ROUTES - Host Operations
+ */
+// Create room (authenticated host only)
+// POST /api/v1/hotel-room
+router.post("/", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.createRoom)(req, res); }));
+// Get host's rooms
+// GET /api/v1/hotel-room/host/my-rooms
+router.get("/host/my-rooms", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.gethostAllRoom)(req, res); }));
+// Update room (authenticated host + file upload)
+// PUT /api/v1/hotel-room/:id
+router.put("/:id", isAuthenticated_1.isAuthenticated, uploadMulti_1.default, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.updateRoom)(req, res); }));
+// Delete room (authenticated host)
+// DELETE /api/v1/hotel-room/:id
+router.delete("/:id", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.deleteRoom)(req, res); }));
+// Shortlist/favorite room
+// POST /api/v1/hotel-room/:id/shortlist
+router.post("/:id/shortlist", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.shortListRoom)(req, res); }));
+// Like/Dislike review
+// POST /api/v1/hotel-room/review/:reviewId/like-dislike
+router.post("/review/:reviewId/like-dislike", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.likeDislikeReview)(req, res); }));
+// Search single room (authenticated)
+// POST /api/v1/hotel-room/search-single
+router.post("/search-single", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.getSingleSearchRoom)(req, res); }));
+/**
+ * DEPRECATED ROUTES (kept for backward compatibility)
+ */
+router.post("/get-allroom-list", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.getAllRooms)(req, res); }));
 router.post("/get-specific-room-fulldetails", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.getSpacificCompleteRoombyRoomId)(req, res); }));
 router.post("/get-specific-room-details", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.getSpacificRoombyRoomId)(req, res); }));
-router.post("/create-room", isAuthenticated_1.isAutheticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.createRoom)(req, res); }));
-router.put("/update-roomby-roomid", isAuthenticated_1.isAutheticated, uploadMulti_1.default, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.updateRoom)(req, res); }));
-router.post("/delete-roomby-roomid", isAuthenticated_1.isAutheticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.deleteRoom)(req, res); }));
-router.post("/update-room-shortlist", isAuthenticated_1.isAutheticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.shortListRoom)(req, res); }));
-router.post("/get-rooms-by-hotel", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    yield (0, room_controller_1.getRoomsByHotel)(req, res);
-}));
-router.post("/add-room-review", isAuthenticated_1.isAutheticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    yield (0, room_controller_1.addRoomReview)(req, res);
-}));
-router.post("/likeDislikeReview", isAuthenticated_1.isAutheticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.likeDislikeReview)(req, res); }));
+router.post("/get-rooms-by-hotel", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.getRoomsByHotel)(req, res); }));
+router.post("/add-room-review", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.addRoomReview)(req, res); }));
+router.post("/likeDislikeReview", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.likeDislikeReview)(req, res); }));
 exports.default = router;
