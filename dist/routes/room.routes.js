@@ -107,4 +107,5 @@ router.post("/get-specific-room-details", (req, res) => __awaiter(void 0, void 0
 router.post("/get-rooms-by-hotel", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.getRoomsByHotel)(req, res); }));
 router.post("/add-room-review", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.addRoomReview)(req, res); }));
 router.post("/likeDislikeReview", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.likeDislikeReview)(req, res); }));
+router.post("/getSingleSearchRoom", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, room_controller_1.getSingleSearchRoom)(req, res); }));
 exports.default = router;

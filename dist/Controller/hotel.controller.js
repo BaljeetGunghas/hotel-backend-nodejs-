@@ -42,7 +42,7 @@ const getspacificHotelbyHotelId = (req, res) => __awaiter(void 0, void 0, void 0
                 jsonResponse: null
             });
         }
-        const hotel = yield hotel_model_1.Hotel.findById(hotelId).lean();
+        const hotel = yield hotel_model_1.Hotel.findById(hotelId).populate({ path: 'reviews', populate: { path: 'user_id', select: 'name profile_picture' } }).lean();
         if (!hotel) {
             return res.status(404).json({
                 output: 0,
@@ -302,7 +302,8 @@ const deletespacificHotelbyHotelId = (req, res) => __awaiter(void 0, void 0, voi
 exports.deletespacificHotelbyHotelId = deletespacificHotelbyHotelId;
 const addhotelReview = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const { hotelId, userId, rating, comment } = req.body;
+        const hotelId = req.params.id || req.body.hotelId;
+        const { userId, rating, comment } = req.body;
         if (!hotelId || !userId || !rating || !comment) {
             return res.status(200).json({
                 output: 0,

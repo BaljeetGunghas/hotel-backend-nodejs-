@@ -53,7 +53,7 @@ var __rest = (this && this.__rest) || function (s, e) {
     return t;
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteUser = exports.getUserProfile = exports.updateProfile = exports.checkAuth = exports.resetPassword = exports.forgotPassword = exports.logout = exports.sendEmailVerificationToken = exports.VerifyEmail = exports.isUserRegistered = exports.login = exports.signup = void 0;
+exports.getMyShortlist = exports.deleteUser = exports.getUserProfile = exports.updateProfile = exports.checkAuth = exports.resetPassword = exports.forgotPassword = exports.logout = exports.sendEmailVerificationToken = exports.VerifyEmail = exports.isUserRegistered = exports.login = exports.signup = void 0;
 const user_model_1 = require("../Model/user.model");
 const crypto = __importStar(require("crypto"));
 const genrateToken_1 = require("../utils/genrateToken");
@@ -398,3 +398,33 @@ const deleteUser = (req, res) => __awaiter(void 0, void 0, void 0, function* () 
     return res.status(200).json({ msg: "delete user" });
 });
 exports.deleteUser = deleteUser;
+const getMyShortlist = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const userId = req.userID;
+        const { ShortlistedHotel } = require("../Model/shortlistedHotel.model");
+        const { ShortlistedRoom } = require("../Model/shortlistedRoom.model");
+        const [hotels, rooms] = yield Promise.all([
+            ShortlistedHotel.find({ user_id: userId })
+                .populate({ path: "hotel_id", select: "name hotel_image rating city address description" })
+                .sort({ created_at: -1 })
+                .lean(),
+            ShortlistedRoom.find({ user_id: userId })
+                .populate({ path: "room_id", select: "room_type room_number price_per_night room_images max_occupancy hotel_name amenities" })
+                .populate({ path: "hotel_id", select: "name city" })
+                .sort({ created_at: -1 })
+                .lean(),
+        ]);
+        return res.status(200).json({
+            output: 1,
+            message: "Shortlist fetched successfully",
+            jsonResponse: {
+                hotels: hotels.filter((h) => h.hotel_id),
+                rooms: rooms.filter((r) => r.room_id),
+            }
+        });
+    }
+    catch (error) {
+        return res.status(500).json({ output: 0, message: error.message, jsonResponse: null });
+    }
+});
+exports.getMyShortlist = getMyShortlist;
