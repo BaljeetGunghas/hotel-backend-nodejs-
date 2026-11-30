@@ -42,6 +42,8 @@ const bookingSchema = new mongoose_1.Schema({
     check_in_date: { type: Date, required: true },
     check_out_date: { type: Date, required: true },
     total_guests: { type: Number, required: true, min: 1 },
+    adults: { type: Number, required: true, min: 1, default: 1 },
+    children: { type: Number, required: false, min: 0, default: 0 },
     total_price: { type: Number, required: true, min: 0 },
     // 🔹 Razorpay Payment Fields
     razorpay_order_id: { type: String, unique: true, sparse: true },

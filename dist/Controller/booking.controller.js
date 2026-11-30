@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getBookingById = exports.createBooking = void 0;
+exports.getMyBookings = exports.getBookingById = exports.createBooking = void 0;
 const booking_model_1 = require("../Model/booking.model");
 const room_model_1 = require("../Model/room.model");
 const mongoose_1 = __importDefault(require("mongoose"));
@@ -149,3 +149,24 @@ const getBookingById = (req, res) => __awaiter(void 0, void 0, void 0, function*
     }
 });
 exports.getBookingById = getBookingById;
+const getMyBookings = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const userId = req.userID;
+        const bookings = yield booking_model_1.Booking.find({ customer_id: userId })
+            .select("-__v")
+            .sort({ createdAt: -1 });
+        return res.status(200).json({
+            output: bookings.length,
+            message: "Bookings retrieved successfully",
+            jsonResponse: bookings.length > 0 ? bookings : null
+        });
+    }
+    catch (error) {
+        return res.status(500).json({
+            output: 0,
+            message: error.message,
+            jsonResponse: null
+        });
+    }
+});
+exports.getMyBookings = getMyBookings;

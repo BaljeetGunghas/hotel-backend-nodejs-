@@ -63,6 +63,7 @@ router.post("/verify-email", isAuthenticated_1.isAuthenticated, (req, res) => __
 router.post("/forget-password", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, user_controller_1.forgotPassword)(req, res); }));
 router.post("/reset-password", (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, user_controller_1.resetPassword)(req, res); }));
 router.get("/profile", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, user_controller_1.getUserProfile)(req, res); }));
+router.get("/my-shortlist", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, user_controller_1.getMyShortlist)(req, res); }));
 router.put("/profile/update", isAuthenticated_1.isAuthenticated, upload_1.default.single("image"), (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, user_controller_1.updateProfile)(req, res); }));
 router.post("/getUserProfile", isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, user_controller_1.getUserProfile)(req, res); }));
 exports.default = router;

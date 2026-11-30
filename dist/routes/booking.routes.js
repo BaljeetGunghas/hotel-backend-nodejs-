@@ -49,4 +49,5 @@ const router = ex.Router();
 router.get('/', (req, res) => __awaiter(void 0, void 0, void 0, function* () { res.json({ message: 'get req' }); }));
 router.post('/create-booking', isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, booking_controller_1.createBooking)(req, res); }));
 router.post('/get-bookingbyId', isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, booking_controller_1.getBookingById)(req, res); }));
+router.get('/my-bookings', isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, booking_controller_1.getMyBookings)(req, res); }));
 exports.default = router;
