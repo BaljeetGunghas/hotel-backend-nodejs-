@@ -9,13 +9,15 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.isAutheticatedByPass = void 0;
+exports.isAuthenticatedByPass = void 0;
 const jwt = require('jsonwebtoken');
-const isAutheticatedByPass = (req) => __awaiter(void 0, void 0, void 0, function* () {
+const isAuthenticatedByPass = (req) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     try {
         let user_id = null;
         const token = req.cookies.token || ((_a = req.headers.authorization) === null || _a === void 0 ? void 0 : _a.split(' ')[1]);
+        if (!token)
+            return null;
         const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
         if (decoded) {
             user_id = decoded.userID;
@@ -23,8 +25,7 @@ const isAutheticatedByPass = (req) => __awaiter(void 0, void 0, void 0, function
         return user_id;
     }
     catch (error) {
-        console.log('error in isAutheticatedByPass', error);
         return null;
     }
 });
-exports.isAutheticatedByPass = isAutheticatedByPass;
+exports.isAuthenticatedByPass = isAuthenticatedByPass;

@@ -46,5 +46,5 @@ const isAuthenticated_1 = require("../middlewares/isAuthenticated");
 const ex = __importStar(require("express"));
 const deleteImage_controller_1 = require("../Controller/deleteImage.controller");
 const router = ex.Router();
-router.post('/', isAuthenticated_1.isAutheticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, deleteImage_controller_1.deleteImage)(req, res); }));
+router.post('/', isAuthenticated_1.isAuthenticated, (req, res) => __awaiter(void 0, void 0, void 0, function* () { yield (0, deleteImage_controller_1.deleteImage)(req, res); }));
 exports.default = router;

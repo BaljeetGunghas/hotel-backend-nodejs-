@@ -26,8 +26,8 @@ const booking_routes_1 = __importDefault(require("./routes/booking.routes"));
 const deleteImage_1 = __importDefault(require("./routes/deleteImage"));
 const payment_routes_1 = __importDefault(require("./routes/payment.routes"));
 const contactus_routes_1 = __importDefault(require("./routes/contactus.routes"));
-const evn = "../.env";
-dotenv_1.default.config({ path: evn });
+const path_1 = __importDefault(require("path"));
+dotenv_1.default.config({ path: path_1.default.resolve(__dirname, "../.env") });
 const app = (0, express_1.default)();
 const allowedOrigins = [
     'https://velvet-haven.netlify.app', // ✅ Remove trailing slash
@@ -58,8 +58,9 @@ app.use(express_1.default.json());
 app.use(cookieParser());
 app.use(express_1.default.urlencoded({ extended: true }));
 // api routes
-app.get('/', (req, res) => {
-    res.send('Production App Started!');
+const BUILD_TIME = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+app.get('/', (_req, res) => {
+    res.send(`Production App Started! | Velvet Haven API v1.0.0 | Build: ${BUILD_TIME} IST`);
 });
 app.use('/api/v1/user', user_routes_1.default); // user routes
 app.use('/api/v1/hotel', hotel_routes_1.default); // hotel routes
